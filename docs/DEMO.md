@@ -14,7 +14,7 @@ Run `python setup_demo.py` well in advance. Open the portal, dashboard, Frappe D
 
 **5–8 min · Trace a status change.** In Network, filter on `/status`. Inspect the local Python request and body. Open frontend/app.jsx (Modal), frontend/tickets.jsx (api), backend/server.py (validate and call), then frappe/campus_ext/campus_ext/api.py (change_status). Explain the token stays server-side, the status check happens under a row lock and the parent and child share one transaction. Show the rollback check from the README if time permits.
 
-**8–10 min · Explain AI decisions.** Use the two examples in AI_USAGE.md. Describe the prompts, the judgment call and the independent evidence. Explain why two valid notes matter and why a successful page load alone cannot verify database connectivity.
+**8–10 min · Explain AI decisions.** Use the two examples in AI_USAGE.md. Describe the prompts, the judgment call and the independent evidence. Show the mocked timeout in tests/test_submission.py and explain why resending a ticket could create a duplicate. Compare the browser request with the server-side token header construction in backend/server.py. Keep actual credentials off screen.
 
 If allowed 15 minutes before questions, spend three additional minutes on setup and two on verification evidence.
 
