@@ -155,6 +155,39 @@ function App() {
   return support ? <Dashboard /> : <Portal />;
 }
 
+function StatusPie({ rows }) {
+  const total = rows.length;
+  let offset = 0;
+  const slices = states.slice(1).map((status, i) => {
+    const count = rows.filter((ticket) => ticket.status === status).length;
+    const share = total ? (100 * count) / total : 0;
+    const slice = { status, count, share, offset, tone: "tone" + (i + 1) };
+    offset += share;
+    return slice;
+  });
+  return (
+    <div className="panel breakdown statusPie">
+      <h2>Tickets by status</h2>
+      <div className="ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="41" stroke="#f5ede6" />
+          {slices.map(({ status, share, offset, tone }) => (
+            <circle key={status} className={tone} cx="50" cy="50" r="41"
+              pathLength="100" stroke="var(--bar)" strokeDasharray={share + " 100"}
+              strokeDashoffset={-offset} />
+          ))}
+        </svg>
+        <div><strong>{total}</strong>Total tickets</div>
+      </div>
+      {slices.map(({ status, count, share, tone }) => (
+        <div className={"slice " + tone} key={status}>
+          <i />{status}<strong>{count}</strong><span>{Number(share.toFixed(1))}%</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Breakdown({ rows, categories }) {
   const grouped = categories
     .map((name) => ({
@@ -257,14 +290,13 @@ function Dashboard() {
   }
   return (
     <div className="desk">
-      <aside className="rail">
+      <div className="deskTop"><div className="deskBar">
         <div className="logo">
           <b>
             <GraduationCap size={26} />
           </b>
           Campus Desk
         </div>
-        <span className="kicker">Workspace</span>
         <nav aria-label="Support workspace">
           <button aria-pressed={!overview} onClick={() => setOverview(false)}>
             <Inbox size={18} />
@@ -275,7 +307,7 @@ function Dashboard() {
             Insights
           </button>
         </nav>
-      </aside>
+      </div></div>
       <main>
         <div className="deskHeading">
           <div>
@@ -302,7 +334,7 @@ function Dashboard() {
           </button>
         </div>
         {error && <p role="alert">{error}</p>}
-        <section aria-label="Ticket totals">
+        {!overview && <section aria-label="Ticket totals">
           {states.map((s, i) => {
             const Icon = [Ticket, CircleDot, Clock3, CircleCheck][i];
             return (
@@ -323,9 +355,12 @@ function Dashboard() {
               </div>
             );
           })}
-        </section>
+        </section>}
         {overview ? (
-          <Breakdown rows={rows} categories={categories} />
+          <div className="insightGrid">
+            <StatusPie rows={rows} />
+            <Breakdown rows={rows} categories={categories} />
+          </div>
         ) : (
           <div className="panel">
             <div className="toolbar">
