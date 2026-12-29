@@ -1,0 +1,66 @@
+# Compose scopes the network and both persistent volumes to this project.
+services:
+  mariadb:
+    image: mariadb@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?run python setup_demo.py}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--skip-character-set-client-handshake"]
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 40
+  redis:
+    image: redis@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 30
+  bench:
+    build: .
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      SOCKET_PORT: ${SOCKET_PORT}
+      FRAPPE_SITE: ${FRAPPE_SITE:?}
+      FRAPPE_API_KEY: ${FRAPPE_API_KEY:?}
+      FRAPPE_API_SECRET: ${FRAPPE_API_SECRET:?}
+    ports:
+      - "127.0.0.1:${BENCH_PORT}:8000"
+      - "127.0.0.1:${SOCKET_PORT}:${SOCKET_PORT}"
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-H", "X-Frappe-Site-Name: ${FRAPPE_SITE}", "http://127.0.0.1:8000/api/method/ping"]
+      interval: 6s
+      timeout: 5s
+      start_period: 180s
+      retries: 30
+  api:
+    build:
+      context: .
+      dockerfile: docker/API.Dockerfile
+    environment:
+      BIND_ADDRESS: 0.0.0.0
+      FRAPPE_URL: http://bench:8000
+      FRAPPE_SITE: ${FRAPPE_SITE:?}
+      FRAPPE_API_KEY: ${FRAPPE_API_KEY:?}
+      FRAPPE_API_SECRET: ${FRAPPE_API_SECRET:?}
+    ports:
+      - "127.0.0.1:${APP_PORT}:8787"
+    depends_on:
+      bench:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8787/api/categories',timeout=4)"]
+      interval: 10s
+      retries: 10
+volumes:
+  db:
+  sites:

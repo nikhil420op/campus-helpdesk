@@ -5,3 +5,10 @@
 !frappe/campus_ext/
 !frappe/campus_ext/**
 **/__pycache__/
+!frontend/
+!frontend/*.jsx
+!frontend/package*.json
+!frontend/index.html
+!frontend/style.css
+!backend/
+!backend/*.py
