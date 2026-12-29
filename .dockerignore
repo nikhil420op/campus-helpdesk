@@ -1,0 +1,7 @@
+**
+!docker/
+!docker/*.sh
+!frappe/
+!frappe/campus_ext/
+!frappe/campus_ext/**
+**/__pycache__/
