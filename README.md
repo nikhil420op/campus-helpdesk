@@ -1,4 +1,4 @@
-﻿# Campus Helpdesk
+# Campus Helpdesk
 
 Students and staff submit software issues and track a ticket by its ID. The support team filters the queue, reads the timeline and records a resolution. React calls a same-origin Python API. Frappe Helpdesk owns every ticket and history row.
 
@@ -86,7 +86,7 @@ Use a new fictional ticket. The two rejection checks call Python directly, since
 | GET /api/tickets/{id}/tracking | ID, status, timeline and any resolution, without requester fields |
 | POST /api/tickets/{id}/status | Validate a target status and require a trimmed note for resolution |
 
-The Python API validates input and never takes a Frappe method name from a browser. The extension checks permissions, locks the current HD Ticket row with `for_update=True` and checks the exact next state while holding the lock. It updates the status and appends a child row in one document save. Frappe commits the successful POST or rolls back on an exception. There is no local ticket database or fallback. On a lost network response, refresh before retrying.
+The Python API validates input and never takes a Frappe method name from a browser. The extension checks permissions, locks the current HD Ticket row with `for_update=True` and checks the exact next state while holding the lock. It updates the status and appends a child row in one document save. Frappe commits the successful POST or rolls back on an exception. If MariaDB detects a competing update during locking, the API translates Frappe’s QueryDeadlockError to HTTP 409. Other upstream failures stay errors. There is no local ticket database or fallback. On a lost network response, refresh before retrying.
 
 ## Versions
 
@@ -98,8 +98,8 @@ The upstream apps are fetched by commit in [docker/build.sh](docker/build.sh). [
 | Helpdesk | 16.4.0 · 251c77ee432d943c5bba371a517c7b3c858e8346 |
 | Telephony | ce3eed5283b4145c4d9fd9e79f3fc24aff0a5896 |
 | Bench | 5.32.0 · Python 3.14.11 |
-| MariaDB / Redis | 11.8 / Alpine image pinned by digest |
-| Python API | 3.11 standard library |
+| MariaDB / Redis | 11.8.10 / 8.12.2 (Alpine), pinned by digest |
+| Python API | 3.11.18 standard library |
 | Frontend | Node 24.24.0, React 18.3.1, esbuild 0.28.2, lucide-react 1.96.0, npm lockfile |
 
     docker compose exec bench bench version

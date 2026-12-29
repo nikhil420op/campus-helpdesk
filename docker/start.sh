@@ -22,5 +22,5 @@ if [ ! -f "sites/$site/.campus-ready" ]; then
 fi
 unset ADMIN_PASSWORD DB_ROOT_PASSWORD FRAPPE_API_SECRET FRAPPE_API_KEY
 # Redis is a separate service; production asset bundles are already built.
-sed -i '/redis/d;/watch/d;/schedule/d;s/bench serve --port 8000/bench serve --port 8000 --noreload/' Procfile
+sed -i '/redis/d;/watch/d;/schedule/d;s/^web:.*/web: bench serve --port 8000 --noreload/' Procfile
 exec bench start

@@ -64,6 +64,16 @@ def call(method, params, write=False):
         with build_opener(NoRedirect).open(request, timeout=25) as response:
             return 200, json.load(response)["message"]
     except HTTPError as exc:
+        # MariaDB can reject a competing row lock before the transition check.
+        # Surface that specific conflict, never replay a write or leak a traceback.
+        with exc:
+            if exc.code == 500 and method == "change_status":
+                try:
+                    failure = json.load(exc)
+                except ValueError:
+                    failure = {}
+                if isinstance(failure, dict) and failure.get("exc_type") == "QueryDeadlockError":
+                    return 409, {"error": "Concurrent update. Refresh the ticket before continuing."}
         if exc.code == 404:
             return 404, {"error": "Ticket not found."}
         if exc.code in (409, 417, 422):
