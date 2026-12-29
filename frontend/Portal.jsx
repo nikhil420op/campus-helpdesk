@@ -1,3 +1,4 @@
+import ThemeSwitch from "./ThemeSwitch";
 import React, { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
@@ -478,7 +479,7 @@ export default function Portal() {
             </b>
             Campus Helpdesk
           </div>
-          <nav>
+          <div className="portalTools"><nav>
             <a href="/submit" aria-current="page" onClick={goToReport}>
               <SquarePen size={16} />
               Submit a ticket
@@ -489,7 +490,7 @@ export default function Portal() {
                 Support<span className="longLink"> dashboard</span>
               </span>
             </a>
-          </nav>
+          </nav><ThemeSwitch /></div>
         </div>
       </header>
       <main>

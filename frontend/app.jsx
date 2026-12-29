@@ -1,3 +1,4 @@
+import ThemeSwitch from "./ThemeSwitch";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -307,6 +308,7 @@ function Dashboard() {
             Insights
           </button>
         </nav>
+        <ThemeSwitch />
       </div></div>
       <main>
         <div className="deskHeading">
