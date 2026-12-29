@@ -631,7 +631,7 @@ dialog footer {
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 .userPage .frame {
-  width: min(1120px, 91%);
+  width: calc(min(100%, 1570px) - 2 * clamp(24px, 3.15vw, 70px));
   margin-inline: auto;
 }
 .userPage header {
@@ -1199,6 +1199,9 @@ dialog footer {
   .userPage fieldset {
     gap: 16px 12px;
   }
+}
+@media (min-width: 801px) and (max-width: 1250px) {
+  .userPage .frame { width: calc(100% - 44px); }
 }
 @media (min-width: 801px) and (max-width: 940px) {
   .userPage .workspace {
