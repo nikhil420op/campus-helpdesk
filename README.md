@@ -20,7 +20,7 @@ Clone the submitted repository and enter its root directory. Replace the placeho
     git clone <repository-url> campus-helpdesk
     cd campus-helpdesk
 
-For a second installation on the same machine, follow the isolation instructions below **before starting**. On systems where Python is named `python3`, use that name throughout.
+For a second installation on the same machine, first run `python setup_demo.py --configure-only`. In the generated `.env`, choose an unused `COMPOSE_PROJECT_NAME` and three unused ports for `APP_PORT`, `BENCH_PORT` and `SOCKET_PORT`. Substitute those ports in the examples below. On systems where Python is named `python3`, use that name throughout.
 
     python setup_demo.py
 
@@ -30,7 +30,7 @@ For a second installation on the same machine, follow the isolation instructions
 - [Support dashboard](http://127.0.0.1:8877/support)
 - [Native Frappe](http://campus.localhost:8800/app) for configuration and verification. Use Administrator and the locally generated ADMIN_PASSWORD in .env. The React pages require no login.
 
-The project uses its own Compose network and volumes. It does not connect to a pre-existing bench. If these ports are taken, run `python setup_demo.py --configure-only` first and edit APP_PORT, BENCH_PORT and SOCKET_PORT in .env. Set a different COMPOSE_PROJECT_NAME for a second independent clone. Use the same settings on subsequent runs.
+The project uses its own Compose network and volumes. It does not connect to a pre-existing bench. Keep the same project name and ports on subsequent runs. Use the following commands to inspect services, view logs, stop and resume the demo.
 
     docker compose ps
     docker compose logs --tail 60 bench api
@@ -96,7 +96,7 @@ Use a new fictional ticket. On phones, use the Report issue and Track ticket tab
     @{status='Resolved'; note='   '} | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' $url
     ~~~
 
-5. [ ] **Resolve and reload.** Enter a nonblank resolution, click Resolve ticket and reload. Reopen the ID and confirm Open â†’ In Progress â†’ Resolved with three timestamps and the saved note. Look up the same ID in the portal and confirm the note matches.
+5. [ ] **Resolve and reload.** Enter a nonblank resolution, click Resolve ticket and reload. Reopen the ID and confirm Open → In Progress → Resolved with three timestamps and the saved note. Look up the same ID in the portal and confirm the note matches.
 6. [ ] **Confirm persistence.** Run `docker compose restart api`, wait for the API to become healthy, then reload the dashboard. In native Frappe Desk, search for HD Ticket and open the same ID. Compare its status, Campus Status History rows and Resolution Details with the dashboard.
 
 ## Trace a status update
@@ -107,7 +107,7 @@ Use a new fictional ticket. On phones, use the Report issue and Track ticket tab
 
 ## Request path and consistency
 
-[React](frontend/tickets.jsx) â†’ [Python](backend/server.py) â†’ [authenticated Frappe methods](frappe/campus_ext/campus_ext/api.py) â†’ MariaDB. The Python service exposes only these operations.
+[React](frontend/tickets.jsx) → [Python](backend/server.py) → [authenticated Frappe methods](frappe/campus_ext/campus_ext/api.py) → MariaDB. The Python service exposes only these operations.
 
 | HTTP route | Purpose |
 |---|---|
@@ -118,7 +118,7 @@ Use a new fictional ticket. On phones, use the Report issue and Track ticket tab
 | GET /api/tickets/{id}/tracking | ID, status, timeline and any resolution, without requester fields |
 | POST /api/tickets/{id}/status | Validate a target status and require a trimmed note for resolution |
 
-**Why status and history stay together.** Creation inserts the HD Ticket and its first history row together. On updates, the extension checks permissions and uses `for_update=True` to lock the ticket. It appends a Campus Status History child row, changes the status and, on resolution, writes the same note to `resolution_details`. One `doc.save()` persists these changes in the same database transaction. Frappe commits the successful POST or rolls back on an exception. If MariaDB detects a competing update during locking, the API translates Frappeâ€™s QueryDeadlockError to HTTP 409. Other upstream failures stay errors. There is no local ticket database or fallback. On a lost network response, refresh before retrying.
+**Why status and history stay together.** Creation inserts the HD Ticket and its first history row together. On updates, the extension checks permissions and uses `for_update=True` to lock the ticket. It appends a Campus Status History child row, changes the status and, on resolution, writes the same note to `resolution_details`. One `doc.save()` persists these changes in the same database transaction. Frappe commits the successful POST or rolls back on an exception. If MariaDB detects a competing update during locking, the API translates Frappe’s QueryDeadlockError to HTTP 409. Other upstream failures stay errors. There is no local ticket database or fallback. On a lost network response, refresh before retrying.
 
 ## Versions
 
@@ -126,10 +126,10 @@ The upstream apps are fetched by commit in [docker/build.sh](docker/build.sh). [
 
 | Component | Version or revision |
 |---|---|
-| Frappe | 16.68.0 Â· 1e59ebb8121933131de8bea83d58e8e6c80ac43b |
-| Helpdesk | 16.4.0 Â· 251c77ee432d943c5bba371a517c7b3c858e8346 |
+| Frappe | 16.68.0 · 1e59ebb8121933131de8bea83d58e8e6c80ac43b |
+| Helpdesk | 16.4.0 · 251c77ee432d943c5bba371a517c7b3c858e8346 |
 | Telephony | ce3eed5283b4145c4d9fd9e79f3fc24aff0a5896 |
-| Bench | 5.32.0 Â· Python 3.14.11 |
+| Bench | 5.32.0 · Python 3.14.11 |
 | MariaDB / Redis | 11.8.10 / 8.12.2 (Alpine), pinned by digest |
 | Python API | 3.11.18 standard library |
 | Frontend | Node 24.24.0, React 18.3.1, esbuild 0.28.2, lucide-react 1.96.0, npm lockfile |
@@ -145,4 +145,4 @@ The upstream apps are fetched by commit in [docker/build.sh](docker/build.sh). [
 
 The live check adds one fictional ticket and races two resolution requests. The rollback check injects a failed child insert and rolls back its temporary ticket. For a custom API port, pass it to tests/live.py as the first argument. To build the React assets independently, run `npm ci` then `npm run build` inside frontend.
 
-[AI use](AI_USAGE.md) Â· [Demo walkthrough and Q&A](docs/DEMO.md)
+[AI use](AI_USAGE.md) · [Demo walkthrough and Q&A](docs/DEMO.md)
