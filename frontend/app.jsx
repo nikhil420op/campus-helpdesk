@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   GraduationCap,
-  ArrowUpRight,
   BarChart3,
   Inbox,
   Search,
@@ -275,25 +274,7 @@ function Dashboard() {
             <BarChart3 size={18} />
             Insights
           </button>
-          <a href="/submit">
-            User portal
-            <ArrowUpRight size={16} />
-          </a>
         </nav>
-        <div className="agent">
-          <b>IT</b>
-          <div>
-            Support team
-            <small>
-              <i className={data && !error ? "online" : ""} />
-              {error
-                ? "Check connection"
-                : data
-                  ? "Frappe connected"
-                  : "Connecting…"}
-            </small>
-          </div>
-        </div>
       </aside>
       <main>
         <div className="deskHeading">

@@ -1480,19 +1480,19 @@ dialog footer {
 
 /* Support team workspace */
 .desk {
-  --muted: #637086;
-  --line: #e2e6ec;
-  --rust: #3f54bd;
-  --accent: #4155bf;
+  --muted: #796357;
+  --line: #ebdfd3;
+  --rust: #994421;
+  --accent: #a64520;
   font-family: "Segoe UI", system-ui, sans-serif;
-  color: #172138;
-  background: #f4f6fa;
+  color: #392721;
+  background: linear-gradient(125deg, #fbead9, #fcf8f1 50%, #f6ede2);
   min-height: 100vh;
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
 }
 .rail {
-  background: #16243a;
+  background: linear-gradient(155deg, #593326, #38221e 65%, #49291e);
   color: white;
   display: flex;
   flex-direction: column;
@@ -1502,9 +1502,7 @@ dialog footer {
   height: 100dvh;
 }
 .desk .logo,
-.agent,
 .deskHeading,
-.desk nav a,
 .ticketKey,
 .desk .person,
 .legend,
@@ -1528,7 +1526,7 @@ dialog footer {
   border-radius: 11px;
 }
 .rail .kicker {
-  color: #9daec5;
+  color: #e3ba9e;
   font-size: 10.5px;
   font-weight: 650;
   letter-spacing: 1.6px;
@@ -1540,10 +1538,9 @@ dialog footer {
   align-items: stretch;
   gap: 6px;
 }
-.desk nav button,
-.desk nav a {
+.desk nav button {
   background: none;
-  color: #c8d2e1;
+  color: #fce4d4;
   border: none;
   justify-content: flex-start;
   font-weight: 500;
@@ -1551,51 +1548,17 @@ dialog footer {
   padding: 12px 13px;
   font-size: 14px;
 }
-.desk nav a {
-  justify-content: space-between;
-  margin-top: 14px;
-}
-.desk nav :is(a, button):hover {
+.desk nav button:hover {
   background: #ffffff12;
   color: white;
 }
 .desk nav button[aria-pressed="true"] {
-  background: #31415b;
+  background: #80442e;
   color: white;
   box-shadow: inset 3px 0 #ffae73;
 }
 .desk nav button[aria-pressed="true"] svg {
   color: #ffb276;
-}
-.agent {
-  margin-top: auto;
-  border-top: 1px solid #35435a;
-  padding: 20px 4px 0;
-  font-weight: 600;
-  font-size: 14px;
-}
-.agent b {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #394a67;
-  font-size: 13px;
-}
-.agent small {
-  font-size: 11.5px;
-  display: flex;
-  gap: 6px;
-  color: #c1cce0;
-  font-weight: 400;
-  align-items: center;
-}
-.agent i {
-  background: #fbaf61;
-  width: 7px;
-  height: 7px;
-}
-.agent i.online {
-  background: #64dfba;
 }
 .desk main {
   padding: 34px clamp(24px, 3.15vw, 70px);
@@ -1614,7 +1577,7 @@ dialog footer {
     system-ui,
     sans-serif;
   letter-spacing: -1.2px;
-  color: #172138;
+  color: #392721;
 }
 .deskHeading small {
   font-size: 13px;
@@ -1644,7 +1607,7 @@ dialog footer {
   padding: 11px 17px;
   border-radius: 9px;
   font-weight: 600;
-  box-shadow: 0 2px 4px #16243a12;
+  box-shadow: 0 2px 4px #41282112;
 }
 .desk .refresh:hover:enabled,
 .desk .primary:hover:enabled {
@@ -1704,7 +1667,7 @@ dialog footer {
 .desk .card strong {
   font-size: 33px;
   line-height: 1.1;
-  color: #17213b;
+  color: #392721;
   font-weight: 650;
   margin-top: 7px;
   letter-spacing: -0.8px;
@@ -2059,12 +2022,8 @@ body:has(.desk dialog[open]) {
     flex-direction: row;
     align-items: center;
   }
-  .desk .kicker,
-  .desk .agent {
+  .desk .kicker {
     display: none;
-  }
-  .desk nav a {
-    margin: 0;
   }
 }
 @media (min-width: 761px) and (max-width: 940px) {
@@ -2109,16 +2068,10 @@ body:has(.desk dialog[open]) {
     width: 100%;
     gap: 4px;
   }
-  .desk nav button,
-  .desk nav a {
+  .desk nav button {
     font-size: 13px;
     padding: 9px 11px;
     gap: 6px;
-  }
-  .desk nav a {
-    position: absolute;
-    right: 8px;
-    top: 12px;
   }
   .deskHeading {
     margin-bottom: 17px;
