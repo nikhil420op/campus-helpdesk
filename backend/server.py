@@ -62,7 +62,13 @@ def call(method, params, write=False):
                                "X-Frappe-Site-Name": os.environ["FRAPPE_SITE"]})
     try:
         with build_opener(NoRedirect).open(request, timeout=25) as response:
-            return 200, json.load(response)["message"]
+            payload = json.load(response)
+            if not isinstance(payload, dict) or payload.get("message") is None:
+                raise ValueError("Missing Frappe response")
+            message = payload["message"]
+            if method == "create_ticket" and (not isinstance(message, dict) or not message.get("name")):
+                raise ValueError("Missing ticket ID")
+            return 200, message
     except HTTPError as exc:
         # MariaDB can reject a competing row lock before the transition check.
         # Surface that specific conflict, never replay a write or leak a traceback.
@@ -84,6 +90,9 @@ def call(method, params, write=False):
         print(f"Frappe {method} returned HTTP {exc.code}", flush=True)
     except (OSError, ValueError, KeyError):
         print(f"Could not read Frappe response for {method}", flush=True)
+    if method == "create_ticket":
+        return 502, {"error": "We couldn't confirm whether your ticket was saved. "
+                              "Check with support before submitting again to avoid a duplicate."}
     return 502, {"error": "Cannot reach Helpdesk. Check the service and reload."}
 
 
