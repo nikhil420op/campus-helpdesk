@@ -27,12 +27,12 @@ Stop and start preserve data. Keep .env with the local volumes. Re-run `python s
 
 ## Check the Frappe connection
 
-The static pages alone do not demonstrate database connectivity. Check all four services are healthy, then compare the API count with the independent Frappe query below. The second command prints the count of first history entries, one per campus ticket.
+The static pages alone do not demonstrate database connectivity. Check that all four services are healthy with `docker compose ps`, then compare the API count with the independent Frappe query below. The second command prints the count of first history entries, one per campus ticket.
 
     python -c "import json,urllib.request as u; print(len(json.load(u.urlopen('http://127.0.0.1:8877/api/tickets'))['tickets']))"
     docker compose exec bench bench --site campus.localhost execute campus_ext.checks.count_tickets
 
-On a clean site expect six. Counts increase with new submissions. Onboarding tickets without campus history stay in Frappe and are excluded from the campus queue. The submission contains no copies of local site data. To reload missing examples, run
+On a clean site expect six. The same dashboard also has a read-only Insights view that counts tickets by category and status across the entire queue. Counts increase with new submissions. Onboarding tickets without campus history stay in Frappe and are excluded from the campus queue. The submission contains no copies of local site data. To reload missing examples, run
 
     docker compose exec bench bench --site campus.localhost execute campus_ext.setup.seed
 
@@ -53,7 +53,7 @@ The loader skips existing subject and requester pairs. Only use fictional demo d
 
 ## Manual verification
 
-Use a new fictional ticket. The two rejection checks call Python directly, since the UI prevents these actions. Use the same PowerShell session for both.
+Use a new fictional ticket. On phones, use the Report issue and Track ticket tabs. The two rejection checks call Python directly, since the UI prevents these actions. Use the same PowerShell session for both.
 
 1. [ ] **Create.** Submit a title, description, LMS category and `reviewer@example.edu`. Copy the ticket ID. Refresh the dashboard and check it appears first as Open.
 2. [ ] **Filter.** Select Open and LMS, search by ID, open the row and verify its fields and timestamped creation entry.
