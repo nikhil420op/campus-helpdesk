@@ -1,17 +1,23 @@
 # AI usage
 
-## 1. Programming - two agents resolving the same ticket
+## 1. Programming — concurrent ticket resolution
 
-**Prompt** - Why does the second resolution sometimes return HTTP 502 even though Frappe saved the first one?
+**Representative prompt**  
+“Two support agents resolve the same ticket from separate browsers with different notes. Why does the second request sometimes return 502, and how can we prevent a second resolution?”
 
-**Decision** - We inspected the upstream exception with AI assistance. MariaDB can detect a competing write before the locked status check runs. We mapped only Frappe's QueryDeadlockError on a status update to HTTP 409. We kept other server failures separate and avoided replaying writes. See [the Python handler](backend/server.py) and [the Frappe transition check](frappe/campus_ext/campus_ext/api.py).
+**What we accepted and changed**  
+We used AI to trace the competing writes through [the Python API](backend/server.py) and [Frappe’s change_status function](frappe/campus_ext/campus_ext/api.py). We kept the row lock and checked the next status inside the transaction. We decided against automatically retrying a resolution because a retry could submit a stale decision. We mapped the specific Frappe QueryDeadlockError during a status update to HTTP 409 and kept unrelated server failures separate.
 
-**Verification** - We submitted different valid notes together from two isolated Edge sessions. One received 200 and one received 409. The timeline had one resolution and the winning note. [The live test](tests/live.py) repeats the race over HTTP.
+**How we verified it**  
+Two isolated Edge sessions submitted different notes for the same In Progress ticket. One received 200 and the other 409. After reload, the timeline contained one resolution and the portal showed the winning note. [The HTTP test](tests/live.py) reproduces the race without a browser.
 
-## 2. Documentation - checking the Frappe connection
+## 2. Documentation — proving that Frappe is the system of record
 
-**Prompt** - How can reviewers confirm that the queue reads Frappe data before creating a ticket?
+**Representative prompt**  
+“Write a short setup check that lets a reviewer verify the dashboard is reading Frappe, even when Helpdesk creates a welcome ticket.”
 
-**Decision** - We improved the [setup guide](README.md#check-the-frappe-connection) with a read-only comparison. A successful page load proves only that Python can serve React. We also decided to count only tickets with campus history, since the native Helpdesk welcome ticket would skew a raw database count.
+**What we accepted and changed**  
+We used AI to draft the [connection check](README.md#check-the-frappe-connection). We rejected a page-load check because Python can serve React even when Frappe is unavailable. We also ruled out counting every HD Ticket because native onboarding records can inflate the result. We chose to compare the Python API count with [an independent Bench query](frappe/campus_ext/campus_ext/checks.py) that counts the first history row of each campus ticket.
 
-**Verification** - We compared the queue length with [a separate Bench query](frappe/campus_ext/campus_ext/checks.py). Both returned ten after our preflight tests. We documented the expected initial count separately because new submissions change the total.
+**How we verified it**  
+We ran both documented commands against the seeded demo. Each returned 21. We also checked all seven categories across the three statuses and compared the seven resolved tickets’ notes with the portal tracking responses. The README identifies 21 as the initial count so reviewers can repeat the comparison after adding tickets.
