@@ -10,7 +10,7 @@ From the root of the clone, run the following in PowerShell or a terminal. On sy
 
     python setup_demo.py
 
-The helper creates a private .env on the first run, then runs Docker Compose with build and health checks. Allow several minutes for the first build. It creates a dedicated site, installs Telephony, Helpdesk and campus_ext, sets up the API user and loads six fictional tickets. Once ready, open
+The helper creates a private .env on the first run, then runs Docker Compose with build and health checks. Allow several minutes for the first build. It creates a dedicated site, installs Telephony, Helpdesk and campus_ext, sets up the API user and loads 21 fictional tickets. Once ready, open
 
 - [Student and staff portal](http://127.0.0.1:8877/submit)
 - [Support dashboard](http://127.0.0.1:8877/support)
@@ -32,7 +32,7 @@ The static pages alone do not demonstrate database connectivity. Check that all 
     python -c "import json,urllib.request as u; print(len(json.load(u.urlopen('http://127.0.0.1:8877/api/tickets'))['tickets']))"
     docker compose exec bench bench --site campus.localhost execute campus_ext.checks.count_tickets
 
-On a clean site expect six. The same dashboard also has a read-only Insights view that counts tickets by category and status across the entire queue. Counts increase with new submissions. Onboarding tickets without campus history stay in Frappe and are excluded from the campus queue. The submission contains no copies of local site data. To reload missing examples, run
+On a clean site expect 21 tickets, one in each of the three statuses for each of seven categories. The same dashboard also has a read-only Insights view that counts tickets by category and status across the entire queue. Counts increase with new submissions. Onboarding tickets without campus history stay in Frappe and are excluded from the campus queue. The submission contains no copies of local site data. To reload missing examples, run
 
     docker compose exec bench bench --site campus.localhost execute campus_ext.setup.seed
 
