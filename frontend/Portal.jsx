@@ -10,7 +10,6 @@ import {
   Copy,
   GraduationCap,
   Hash,
-  LayoutDashboard,
   LoaderCircle,
   Mail,
   Send,
@@ -460,15 +459,6 @@ export default function Portal() {
     setTicket(data);
     setMode("report");
   }
-  function goToReport(e) {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    if (ticket) {
-      setReturning(true);
-      setTicket(null);
-    } else document.getElementById("title")?.focus();
-    setMode("report");
-  }
   return (
     <div className="userPage">
       <header>
@@ -479,18 +469,7 @@ export default function Portal() {
             </b>
             Campus Helpdesk
           </div>
-          <div className="portalTools"><nav>
-            <a href="/submit" aria-current="page" onClick={goToReport}>
-              <SquarePen size={16} />
-              Submit a ticket
-            </a>
-            <a href="/support">
-              <LayoutDashboard size={16} />
-              <span>
-                Support<span className="longLink"> dashboard</span>
-              </span>
-            </a>
-          </nav><ThemeSwitch /></div>
+          <ThemeSwitch />
         </div>
       </header>
       <main>

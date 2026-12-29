@@ -2152,12 +2152,14 @@ body:has(.desk dialog[open]) {
 }
 
 /* Shared appearance control */
-.portalTools { display: flex; align-items: center; gap: 12px; }
 button.themeSwitch {
+  --half: 34px;
   position: relative;
   isolation: isolate;
   flex: none;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, var(--half));
+  place-items: center;
   gap: 0;
   padding: 3px;
   width: 76px;
@@ -2167,12 +2169,12 @@ button.themeSwitch {
   background: #f5eadf;
   color: #836758;
 }
-.themeSwitch svg { flex: 1; }
+button.themeSwitch svg { width: 17px; height: 17px; }
 .themeSwitch::before {
   content: "";
   position: absolute;
   inset: 3px auto 3px 3px;
-  width: 34px;
+  width: var(--half);
   background: #fff;
   box-shadow: 0 1px 4px #25100624;
   border-radius: 20px;
@@ -2184,10 +2186,7 @@ button.themeSwitch {
 @media(max-width: 640px) {
   .deskBar { position: relative; align-items: flex-start; }
   .deskBar .themeSwitch { position: absolute; right: 14px; top: 12px; }
-  .portalTools { gap: 5px; }
   .userPage .brand { font-size: 16px; gap: 6px; }
-  .portalTools nav a[href="/support"] { font-size: 0; gap: 0; padding: 9px; }
-  .portalTools nav a[href="/support"] svg { display: block; }
 }
 @media(max-width: 370px) {
   .userPage header .brand b { display: none; }
@@ -2217,7 +2216,7 @@ button.themeSwitch {
 }
 [data-theme="dark"] .deskTop { background: #31231f; }
 [data-theme="dark"] .themeSwitch { background: #191615; color: #fff0db; border-color: var(--line); }
-[data-theme="dark"] .themeSwitch::before { transform: translateX(34px); background: #75432e; }
+[data-theme="dark"] .themeSwitch::before { transform: translateX(var(--half)); background: #75432e; }
 [data-theme="dark"] .themeSwitch svg:first-child { color: var(--muted); }
 [data-theme="dark"] .userPage .welcome { background: linear-gradient(110deg,#32231f,#673b29); }
 [data-theme="dark"] .userPage :is(.brand, h1, h2, label, .questions button, .stub strong, .modeSwitch button, .erase),
