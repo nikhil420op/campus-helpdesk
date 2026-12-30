@@ -1,17 +1,25 @@
 # AI usage
 
-## 1. Avoiding duplicate tickets
+## 1. Programming — handling a timeout when submitting a ticket
 
-**Prompt** - "A user clicks Submit and Frappe takes too long to reply. Should the app send the ticket again?"
+**I asked AI**
 
-**Decision** - I ruled out automatic retries because Frappe may have saved the first ticket. I updated the [backend](backend/server.py) to tell students to check with support before submitting again if it cannot confirm a ticket ID.
+“If Frappe takes too long to respond after someone clicks Submit, should I send the request again?”
 
-**Verification** - I [simulated](tests/test_submission.py) a timeout and incomplete replies. Each case showed the warning and sent only one request.
+AI pointed out that Frappe might have saved the ticket even if the response never reached my API. I decided against an automatic retry because it could create a second ticket. I also changed the [Python API](backend/server.py) to show the same warning if Frappe replies without a ticket ID. The message asks the user to check with support before submitting again.
 
-## 2. Reviewing the architecture for credential security
+**How I checked**
 
-**Prompt** - "Compare two ways to submit tickets. What happens to the Frappe API key and secret if React calls Frappe directly or goes through the Python backend?"
+I ran [tests that simulate a timeout and incomplete responses](tests/test_submission.py). In each case, the API sent exactly one request and returned the warning.
 
-**Decision** - I recommended keeping the existing Python backend. A direct call using the shared Frappe credentials would let anyone copy them from the browser's network tab. With Python handling authentication, the browser only needs to send ticket details.
+## 2. Workflow design — what should students see when they track a ticket?
 
-**Verification** - I checked that [React](frontend/tickets.jsx) sends no Frappe credentials to `/api/tickets`. The [Python backend](backend/server.py) reads them from [Docker Compose](compose.yaml) environment variables and adds them to the request it sends to Frappe.
+**I asked AI**
+
+“How can students check a ticket using just its ID and see what the support team did to resolve it?”
+
+AI suggested showing the current status and a timeline. I wanted students to know what had actually been fixed, so I asked for the support team's resolution note to appear once the ticket was resolved. Since the [portal](frontend/Portal.jsx) only asks for a ticket ID, I kept the requester's email and original description out of the [tracking response](frappe/campus_ext/campus_ext/api.py).
+
+**How I checked**
+
+I resolved a ticket in the dashboard, entered its ID in the portal and compared the note with the one I had saved. The [live test](tests/live.py) also confirmed that the response contained only the ID, status, history and resolution note.
