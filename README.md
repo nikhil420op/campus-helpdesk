@@ -8,7 +8,7 @@ Students and staff submit and track tickets in React. Support agents filter the 
 
 Use Python 3.11+ and Docker Desktop running Linux containers with Docker Compose v2.20+ or v5. Start Docker first. The initial build needs internet access and about 30 GB of free disk space. Docker builds the frontend, so no local Node installation is needed.
 
-Open PowerShell in the repository root and run the [setup helper](setup_demo.py).
+Run all commands in this guide in **PowerShell** from the repository root. Start with the [setup helper](setup_demo.py).
 
 ```powershell
 python setup_demo.py
@@ -75,18 +75,22 @@ Use one ticket and the same PowerShell window throughout. The two API checks use
 
 - [ ] **Create a ticket.** In the student portal, enter a unique title such as “Quiz video freezes 42”, choose **LMS**, enter `reviewer@example.edu` and describe the issue. Select **Submit ticket** and copy the numeric ID.
 - [ ] **Filter the queue.** Refresh the support dashboard and confirm the new ticket appears first as Open. Select **Open** and **LMS**. Search for the title and open the matching ID. Confirm the history has one entry for creation.
-- [ ] **Reject a skipped step.** While the ticket is Open, run the following and enter the numeric ID. Expect **HTTP 409**. Refresh and reopen the ticket. It should still be Open with one history entry.
+- [ ] **Reject a skipped step.** While the ticket is Open, run these commands in **PowerShell**. Enter the ticket ID without `#` when prompted. Expect **HTTP 409**. Refresh and reopen the ticket. It should still be Open with one history entry.
 
   ```powershell
   $ticketId = Read-Host "Numeric ticket ID"
   $url = "http://127.0.0.1:8877/api/tickets/$ticketId/status"
-  @{status='Resolved'; note='Fixed the video link.'} | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' $url
+  @{status='Resolved'; note='Fixed the video link.'} |
+    ConvertTo-Json -Compress |
+    curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' $url
   ```
 
-- [ ] **Reject a blank note.** Select **Start progress**, then send a note containing only spaces. Expect **HTTP 400**. Clear filters and reopen the ticket. It should still be In Progress with two history entries.
+- [ ] **Reject a blank note.** Select **Start progress** in the dashboard. Run the following in the **same PowerShell window** to reuse `$url` and send a note containing only spaces. Expect **HTTP 400**. Clear filters and reopen the ticket. It should still be In Progress with two history entries.
 
   ```powershell
-  @{status='Resolved'; note='   '} | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' $url
+  @{status='Resolved'; note='   '} |
+    ConvertTo-Json -Compress |
+    curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' $url
   ```
 
 - [ ] **Resolve the ticket.** Enter “Fixed the video link.” and select **Resolve ticket**. Confirm the ticket now shows Resolved.
@@ -102,7 +106,7 @@ The extension appends a [history row](frappe/campus_ext/campus_ext/campus_ext/do
 
 ## Versions
 
-| Component | Version or pinned revision |
+| Component | Version |
 | --- | --- |
 | Frappe Framework | 16.68.0 (`1e59ebb81219`) |
 | Frappe Helpdesk | 16.4.0 (`251c77ee432d`) |
