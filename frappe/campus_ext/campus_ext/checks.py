@@ -1,4 +1,3 @@
-"""Run via bench execute on a demo site. Roll back all temporary writes."""
 from unittest.mock import patch
 
 import frappe

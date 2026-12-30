@@ -1,4 +1,3 @@
-"""Run from the repository root with python -m unittest discover -s tests."""
 import unittest
 
 from backend.server import validate

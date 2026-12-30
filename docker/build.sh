@@ -1,6 +1,5 @@
-#!/usr/bin/env bash
 set -euo pipefail
-# Install explicit upstream revisions, even after version-16 moves.
+
 pin() {
     local app="$1" commit="$2" branch="$3" target="/tmp/upstream/$1"
     git init -q "$target"

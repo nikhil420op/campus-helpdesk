@@ -1,4 +1,3 @@
-"""Integration check. Leaves one fictional resolved ticket in the local site."""
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from urllib.request import Request, urlopen

@@ -122,16 +122,5 @@ docker compose exec bench bench --site campus.localhost list-apps
 docker compose exec api python --version
 ```
 
-## Optional automated checks
-
-Run the unit tests without Docker. The last two commands require a running site. The [live test](tests/live.py) creates one fictional ticket and checks that only one of two competing resolutions succeeds. The [rollback check](frappe/campus_ext/campus_ext/checks.py) simulates a failed history write and verifies that the status and note roll back together.
-
-```powershell
-python -m unittest discover -s tests
-python tests/live.py
-docker compose exec bench bench --site campus.localhost execute campus_ext.checks.rollback_check
-```
-
-For a custom API port, pass it to the live test, for example `python tests/live.py 8878`.
 
 [AI usage and verification](AI_USAGE.md)

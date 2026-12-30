@@ -1,4 +1,4 @@
-"""Local installation helpers. None is exposed as an HTTP method."""
+
 import os
 
 import frappe

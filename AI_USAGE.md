@@ -2,11 +2,11 @@
 
 ## 1. Avoiding duplicate tickets
 
-**Prompt** - "A student clicks Submit and Frappe takes too long to reply. Should the app send the ticket again?"
+**Prompt** - "A user clicks Submit and Frappe takes too long to reply. Should the app send the ticket again?"
 
 **Decision** - I ruled out automatic retries because Frappe may have saved the first ticket. I updated the [backend](backend/server.py) to tell students to check with support before submitting again if it cannot confirm a ticket ID.
 
-**Verification** - I [simulated](tests/test_submission.py) a timeout and incomplete replies. Each case showed the warning and sent only one request. A successful reply returned ticket 0042.
+**Verification** - I [simulated](tests/test_submission.py) a timeout and incomplete replies. Each case showed the warning and sent only one request.
 
 ## 2. Reviewing the architecture for credential security
 

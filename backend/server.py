@@ -1,4 +1,3 @@
-"""Local, same-origin React server and narrowly scoped Helpdesk API (stdlib)."""
 import json
 import os
 import re

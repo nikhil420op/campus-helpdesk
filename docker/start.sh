@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 set -euo pipefail
 site="$FRAPPE_SITE"
 bench set-mariadb-host mariadb
